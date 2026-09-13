@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+*/node_modules/
+client/node_modules/
+server/node_modules/
+
+# Production builds
+dist/
+client/dist/
+build/
+server/dist/
+
+# Local Environment variables & secrets (NEVER commit secrets!)
+.env
+.env.local
+.env.*.local
+client/.env
+client/.env.local
+server/.env
+server/.env.local
+
+# Preserve .env.example files
+!.env.example
+!client/.env.example
+!server/.env.example
+
+# Server uploaded media (ignore dynamically uploaded files, preserve sample media)
+server/uploads/civic-eye-*
+uploads/civic-eye-*
+
+# Vercel deployment folder
+.vercel/
+
+# Logs and debug files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+logs/
+
+# Operating System & Editor Files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
