@@ -6,18 +6,21 @@ const notFound = (req, res, next) => {
 
 const errorHandler = (err, req, res, next) => {
   let statusCode = res.statusCode === 200 ? 500 : res.statusCode;
-  let message = err.message || 'Internal Server Error';
+  let message =
+    process.env.NODE_ENV === 'production'
+      ? 'Internal Server Error'
+      : err.message || 'Internal Server Error';
 
   // Mongoose bad ObjectId
   if (err.name === 'CastError') {
     statusCode = 404;
-    message = `Resource not found with id: ${err.value}`;
+    message = 'Resource not found.';
   }
 
   // Mongoose duplicate key
   if (err.code === 11000) {
     statusCode = 400;
-    const field = Object.keys(err.keyValue)[0];
+    const field = Object.keys(err.keyValue || {})[0] || 'field';
     message = `A record with this ${field} already exists.`;
   }
 
@@ -39,6 +42,29 @@ const errorHandler = (err, req, res, next) => {
     } else {
       message = `File upload error: ${err.message}`;
     }
+  }
+
+  if (
+    err.code === 'DATABASE_CONFIG_MISSING' ||
+    err.code === 'DATABASE_UNAVAILABLE' ||
+    ['MongoNetworkError', 'MongoServerSelectionError', 'MongooseServerSelectionError'].includes(
+      err.name
+    )
+  ) {
+    statusCode = 503;
+    message =
+      err.code === 'DATABASE_CONFIG_MISSING'
+        ? 'Database connection is not configured.'
+        : 'Database connection unavailable.';
+  }
+
+  if (err.code === 'JWT_SECRET_MISSING') {
+    statusCode = 500;
+    message = 'Authentication service is not configured.';
+  }
+
+  if (statusCode >= 500) {
+    console.error(`[API Error] ${err.code || err.name} on ${req.method} ${req.path}.`);
   }
 
   res.status(statusCode).json({

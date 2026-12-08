@@ -1,11 +1,12 @@
 const User = require('../models/User');
-const { generateToken } = require('../utils/jwt');
+const { assertJwtSecret, generateToken } = require('../utils/jwt');
 
 // @desc    Register a new citizen
 // @route   POST /api/auth/register
 // @access  Public
 const register = async (req, res, next) => {
   try {
+    assertJwtSecret();
     const { name, email, password } = req.body;
 
     // Check if user already exists
@@ -49,6 +50,7 @@ const register = async (req, res, next) => {
 // @access  Public
 const login = async (req, res, next) => {
   try {
+    assertJwtSecret();
     const { email, password } = req.body;
 
     // Find user by email and explicitly include password

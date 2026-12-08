@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const morgan = require('morgan');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const { connectDB } = require('./config/db');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
@@ -50,32 +50,48 @@ if (process.env.NODE_ENV !== 'production') {
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
-// Ensure database connection is ready for incoming requests (essential for serverless)
+// Serve uploaded media without requiring a database connection.
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Keep health checks available when the database is unavailable.
+app.get('/api/health', async (req, res) => {
+  try {
+    await connectDB();
+    return res.status(200).json({
+      status: 'ok',
+      service: 'Civic Eye API Server',
+      database: 'connected',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+    });
+  } catch (error) {
+    const configurationMissing = error.code === 'DATABASE_CONFIG_MISSING';
+    return res.status(503).json({
+      status: 'unavailable',
+      service: 'Civic Eye API Server',
+      database: 'unavailable',
+      message: configurationMissing
+        ? 'Database connection is not configured.'
+        : 'Database connection unavailable.',
+    });
+  }
+});
+
+// Ensure database connection is ready for incoming API requests (essential for serverless).
 app.use(async (req, res, next) => {
   try {
     await connectDB();
     next();
   } catch (err) {
-    console.error('[Database Middleware Error]:', err.message);
+    console.error(`[Database Middleware Error] ${err.code || err.name}.`);
     return res.status(503).json({
       success: false,
-      message: 'Database connection unavailable.',
-      error: process.env.NODE_ENV === 'production' ? undefined : err.message,
+      message:
+        err.code === 'DATABASE_CONFIG_MISSING'
+          ? 'Database connection is not configured.'
+          : 'Database connection unavailable.',
     });
   }
-});
-
-// Serve uploaded media files statically
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: 'ok',
-    service: 'Civic Eye API Server',
-    timestamp: new Date().toISOString(),
-    uptime: process.uptime(),
-  });
 });
 
 // API Routes
@@ -108,7 +124,8 @@ if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
       console.log(`[Server] Civic Eye API running on http://localhost:${PORT}`);
     });
   }).catch((err) => {
-    console.error('[Server Startup Error]:', err.message);
+    console.error(`[Server Startup Error] ${err.code || err.name}.`);
+    process.exitCode = 1;
   });
 }
 

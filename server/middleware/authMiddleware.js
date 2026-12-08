@@ -32,6 +32,10 @@ const protect = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
+    if (error.code === 'JWT_SECRET_MISSING') {
+      return next(error);
+    }
+
     return res.status(401).json({
       success: false,
       message: 'Invalid or expired authentication token. Please log in again.',

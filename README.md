@@ -92,8 +92,8 @@ Create `.env` in `server/`:
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb://127.0.0.1:27017/civiceye
-JWT_SECRET=your_super_secret_jwt_key_here
+MONGO_URI=mongodb://127.0.0.1:27017/civiceye
+JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 MAX_FILE_SIZE_MB=50
@@ -151,7 +151,7 @@ Because local `127.0.0.1` is not accessible from the cloud, you need a free clou
 1. Go to [Vercel Dashboard](https://vercel.com/dashboard) and click **Add New...** > **Project**.
 2. Select your GitHub account and import your `civiceye` repository.
 3. Configure **Environment Variables** in the Vercel project settings:
-   - `MONGODB_URI`: Your MongoDB Atlas connection string from Step 1.
+   - `MONGO_URI`: Your MongoDB Atlas connection string from Step 1. `MONGODB_URI` is also supported for existing deployments.
    - `JWT_SECRET`: A secure random string for signing JWT tokens.
    - `JWT_EXPIRES_IN`: `7d`
    - `NODE_ENV`: `production`
