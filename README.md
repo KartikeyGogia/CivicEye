@@ -3,6 +3,8 @@
 
 Civic Eye empowers citizens to report road hazards, traffic violations, and accidents with photo/video evidence, GPS coordinates, and detailed descriptions, while providing authorities and administrators with real-time incident validation, dispatch oversight, and analytics.
 
+**Live app:** [civic-eye-amber.vercel.app](https://civic-eye-amber.vercel.app)
+
 ---
 
 ## 🚀 Features
@@ -151,7 +153,7 @@ Because local `127.0.0.1` is not accessible from the cloud, you need a free clou
 1. Go to [Vercel Dashboard](https://vercel.com/dashboard) and click **Add New...** > **Project**.
 2. Select your GitHub account and import your `civiceye` repository.
 3. Configure **Environment Variables** in the Vercel project settings:
-   - `MONGO_URI`: Your MongoDB Atlas connection string from Step 1. `MONGODB_URI` is also supported for existing deployments.
+   - `MONGO_URI`: Required for the production API. Use your MongoDB Atlas connection string from Step 1. `MONGODB_URI` is also supported.
    - `JWT_SECRET`: A secure random string for signing JWT tokens.
    - `JWT_EXPIRES_IN`: `7d`
    - `NODE_ENV`: `production`
